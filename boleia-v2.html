@@ -26,6 +26,9 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+// Sem eventos automáticos: eles registravam um 2º Lead, sem parâmetros, a cada
+// clique no botão do WhatsApp. O Lead certo é o do clique (fim da página).
+fbq('set', 'autoConfig', false, '1540738174070489');
 fbq('init', '1540738174070489');
 fbq('track', 'PageView');
 </script>
@@ -641,7 +644,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!a) return;
     var origem = 'boleia2-' + (a.getAttribute('data-origem') || '');
     if (typeof fbq !== 'undefined') {
-      fbq('track', 'Lead', { content_name: 'WhatsApp Group Join', content_category: 'Truck Offers Group', source_button: origem });
+      // trackSingle: o Lead vai só pro nosso pixel. O GTM carrega outro pixel
+      // (1670902781166324) na página e um fbq('track') mandaria pros dois.
+      // eventID único: deixa o Meta desduplicar se entrar a API de Conversões.
+      fbq('trackSingle', '1540738174070489', 'Lead',
+        { content_name: 'WhatsApp Group Join', content_category: 'Truck Offers Group', source_button: origem },
+        { eventID: 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) });
     }
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({ event: 'whatsapp_group_click', grupo: 'boleia', source_button: origem });
